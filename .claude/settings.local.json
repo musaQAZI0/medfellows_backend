@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push:*)",
+      "Bash(git remote add:*)",
+      "Bash(mysql --version:*)",
+      "Bash(Remove-Item -Recurse -Force .git)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nConfigure for Railway deployment\n\n- Update database configuration for Railway MySQL\n- Add Twilio credentials to environment variables\n- Remove hardcoded Twilio credentials from codebase\n- Ready for Railway deployment\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git branch:*)",
+      "Bash(git commit:*)",
+      "Bash(php composer.phar:*)",
+      "Bash(git rm:*)",
+      "Bash(docker:*)",
+      "Bash(git remote get-url:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(curl:*)",
+      "Bash(mysql:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

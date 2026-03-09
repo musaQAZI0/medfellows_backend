@@ -1,0 +1,536 @@
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  SafeAreaView,
+  ImageBackground,
+  TextInput,
+  Modal,
+  FlatList,
+} from 'react-native';
+import React, {useState, useMemo, useCallback, useEffect} from 'react';
+import {
+  getHeightWidth,
+  getStringMessage,
+  printLog,
+  showAlert,
+} from '../../utils/utility';
+import commonStyle from '../../styles/commonStyles';
+import imagePath from '../../utils/imagePath';
+import CustomButton from '../../components/CustomButton';
+import CustomTextInput from '../../components/CustomTextInput';
+import {commonString} from '../../utils/commonStrings';
+import styles from '../../styles/createExamStyle';
+import {colors, fontSize} from '../../utils/theme';
+import DialogExamTopic from '../../components/DialogExamTopic';
+import DialogSubject from '../../components/DialogSubject';
+import authRequest from '../../api/authRequest';
+import {apiPaths} from '../../api/apiPath';
+import * as session from '../../utils/session';
+import Loader from '../../components/Loader';
+
+const CreateExamScreen = ({navigation}) => {
+  const [examTitle, setExamTitle] = useState('');
+  const [noOfQuestion, setNoOfQuestion] = useState('');
+  const [duration, setDuration] = useState('');
+  const [topics, setTopics] = useState('');
+  const [isOpenTopicsDialog, setIsOpenTopicsDialog] = useState(false);
+  const [isOpenSubjectDialog, setIsOpenSubjectDialog] = useState(false);
+  const [isOpenSubjectTopicDialog, setIsOpenSubjectTopicDialog] =
+    useState(false);
+  const [userInfo, setUserInfo] = useState(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      session.getPrefData(
+        session.SESSION_NAME.USER_INFO,
+        (resType, response) => {
+          printLog('userInfoo--->', response, true);
+          setUserInfo(response);
+        },
+      );
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const handleSubClick = useCallback(
+    index => {
+      setSubjects(prevSubjects => {
+        const updatedSubjects = [...prevSubjects];
+        updatedSubjects[index].isSelected = !updatedSubjects[index].isSelected;
+        return updatedSubjects;
+      });
+    },
+    [setSubjects],
+  );
+  const handleSubTopicClick = useCallback(
+    index => {
+      setSubTopics(prevSubTopics => {
+        const updatedSubjectTopics = [...prevSubTopics];
+        updatedSubjectTopics[index].isSelected =
+          !updatedSubjectTopics[index].isSelected;
+        return updatedSubjectTopics;
+      });
+    },
+    [setSubTopics],
+  );
+
+  const isValidate = async () => {
+    try {
+      if (examTitle.trim().length === 0) {
+        showAlert(false, getStringMessage('lbl_enter_exam_title'));
+        return false;
+      }
+      if (noOfQuestion.trim().length === 0) {
+        showAlert(false, getStringMessage('lbl_enter_no_of_ques'));
+        return false;
+      }
+      if (duration.trim().length === 0) {
+        showAlert(false, getStringMessage('lbl_enter_exam_duration'));
+        return false;
+      }
+      // if (topics.trim().length === 0) {
+      //   showAlert(false, getStringMessage('lbl_select_exam_topic'));
+      //   return false;
+      // }
+      return true;
+    } catch (e) {
+      printLog('Error', e.message, false);
+      return false;
+    }
+  };
+
+  const handleCreateExam = async ({
+    userId,
+    examTitle,
+    noOfQuestion,
+    duration,
+    topics,
+  }) => {
+    setIsRefreshing(true);
+
+    try {
+      const isValid = await isValidate(); 
+      if (isValid) {
+        const postBody = {
+          cust_id: userId,
+          title: examTitle,
+          question_total: noOfQuestion,
+          duration_minutes: duration,
+          topics: topics,
+        };
+        printLog('CreateExamApiRequest---->', postBody, true);
+        authRequest(apiPaths.CREATE_EXAM, postBody, true, false).then(
+          response => {
+            printLog('CreateExamApiResponse---->', response.result, true);
+            if (response.status == 1) {
+              showAlert(true, response.message);
+              setIsRefreshing(false);
+            } else {
+              showAlert(false, response.message);
+              setIsRefreshing(false);
+            }
+          },
+        );
+      }else{
+        setIsRefreshing(false);
+      }
+    } catch (e) {
+      printLog('', e.message, false);
+      setIsRefreshing(false);
+    }
+  };
+
+  const examTopics = [
+    {id: '1', key: 'BioChemestry', image: imagePath.img_bio_chemestry},
+    {id: '2', key: 'Anatomy', image: imagePath.img_anatomy},
+    {id: '3', key: 'Gastrointestinal', image: imagePath.img_gestro_intestinal},
+    {id: '4', key: 'General Pathology', image: imagePath.img_general_pathology},
+  ];
+  const [subjects, setSubjects] = useState([
+    {id: '1', key: 'Neuroanatomy', isSelected: false},
+    {id: '2', key: 'Embryology', isSelected: false},
+    {id: '3', key: 'Genetics', isSelected: false},
+    {id: '4', key: 'Histology', isSelected: false},
+  ]);
+  const [subTopics, setSubTopics] = useState([
+    {id: '1', key: 'DNA', isSelected: false},
+    {id: '2', key: 'Genetic Diversity', isSelected: false},
+    {id: '3', key: 'Genetic Drift', isSelected: false},
+    {id: '4', key: 'Genetic Variation', isSelected: false},
+    {id: '5', key: 'Genome', isSelected: false},
+    {id: '6', key: 'Heredity', isSelected: false},
+  ]);
+
+  function renderSubjectItem({item, index}) {
+    const isSelected = item.isSelected;
+    return (
+      <View>
+        <TouchableOpacity onPress={() => handleSubClick(index)}>
+          <View style={styles.editText}>
+            <View style={styles.row}>
+              <Text style={styles.dialog_text}>{item.key}</Text>
+              <View style={styles.dialog_alingn_end_image_view}>
+                <Image
+                  source={
+                    isSelected
+                      ? imagePath.img_selected_checkbox
+                      : imagePath.img_checkbox
+                  }
+                  style={styles.image_checkbox}
+                />
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  function renderSubjectTopicItem({item, index}) {
+    const isSelected = item.isSelected;
+    return (
+      <View>
+        <TouchableOpacity onPress={() => handleSubTopicClick(index)}>
+          <View style={styles.editText}>
+            <View style={styles.row}>
+              <Text style={styles.dialog_text}>{item.key}</Text>
+              <View style={styles.dialog_alingn_end_image_view}>
+                <Image
+                  source={
+                    isSelected
+                      ? imagePath.img_selected_checkbox
+                      : imagePath.img_checkbox
+                  }
+                  style={styles.image_checkbox}
+                />
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const dialogSubjects = () => {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredSubjects = subjects.filter(subject =>
+      subject.key.toLowerCase().includes(searchQuery.toLowerCase()),
+    );
+    return (
+      <Modal transparent animationType="slide" visible={isOpenSubjectDialog}>
+        <View style={styles.dialog_container}>
+          <View style={styles.dialog_card_view}>
+            <View style={commonStyle.marginHorizontal}>
+              <Text style={styles.dialog_header}>
+                {getStringMessage('lbl_select_subjects')}
+              </Text>
+              <View>
+                <View
+                  style={[
+                    styles.editText,
+                    {
+                      marginTop: getHeightWidth(true, 20),
+                      marginBottom: getHeightWidth(true, 5),
+                    },
+                  ]}>
+                  <View style={styles.row}>
+                    <Image
+                      source={imagePath.ic_search}
+                      style={styles.image_search}
+                    />
+                    <TextInput
+                      style={{
+                        fontSize: fontSize.px_18,
+                        marginLeft: getHeightWidth(false, 12),
+                      }}
+                      placeholder={getStringMessage('lbl_search')}
+                      keyboardType={'default'}
+                      placeholderTextColor={colors.color_gray_placeholder}
+                      onChangeText={setSearchQuery}
+                      value={searchQuery}
+                      // onChangeText={text => setValue(text)}
+                    />
+                  </View>
+                </View>
+                <FlatList
+                  data={filteredSubjects}
+                  renderItem={({item, index}) =>
+                    renderSubjectItem({item, index})
+                  }
+                  keyExtractor={(item, index) => index.toString()}
+                />
+              </View>
+
+              <View style={{marginTop: getHeightWidth(true, 20)}}>
+                <View style={styles.subject_dialog_row}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setIsOpenSubjectDialog(false);
+                      setIsOpenTopicsDialog(true);
+                    }}>
+                    <View
+                      style={[
+                        styles.btn_back,
+                        {marginRight: getHeightWidth(false, 10)},
+                      ]}>
+                      <Text style={styles.btn_text}>
+                        {getStringMessage('lbl_back')}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      setIsOpenTopicsDialog(false);
+                      setIsOpenSubjectTopicDialog(true);
+                    }}>
+                    <View
+                      style={[
+                        styles.btn_back,
+                        {
+                          marginLeft: getHeightWidth(false, 10),
+                          backgroundColor: colors.violate_blue,
+                        },
+                      ]}>
+                      <Text
+                        style={[styles.btn_text, {color: colors.color_white}]}>
+                        {getStringMessage('lbl_next')}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
+  const dialogSubjectTopic = () => {
+    const [searchSubTopicQuery, setSearchSubTopicQuery] = useState('');
+
+    const filteredSubjectTopics = subTopics.filter(subjectTopic =>
+      subjectTopic.key
+        .toLowerCase()
+        .includes(searchSubTopicQuery.toLowerCase()),
+    );
+    return (
+      <Modal
+        transparent
+        animationType="slide"
+        visible={isOpenSubjectTopicDialog}>
+        <View style={styles.dialog_container}>
+          <View style={styles.dialog_card_view}>
+            <View style={commonStyle.marginHorizontal}>
+              <Text style={styles.dialog_header}>
+                {getStringMessage('lbl_select_topics')}
+              </Text>
+              <View>
+                <View
+                  style={[
+                    styles.editText,
+                    {
+                      marginTop: getHeightWidth(true, 20),
+                      marginBottom: getHeightWidth(true, 5),
+                    },
+                  ]}>
+                  <View style={styles.row}>
+                    <Image
+                      source={imagePath.ic_search}
+                      style={styles.image_search}
+                    />
+                    <TextInput
+                      style={{
+                        fontSize: fontSize.px_18,
+                        marginLeft: getHeightWidth(false, 12),
+                      }}
+                      placeholder={getStringMessage('lbl_search')}
+                      keyboardType={'default'}
+                      placeholderTextColor={colors.color_gray_placeholder}
+                      onChangeText={setSearchSubTopicQuery}
+                      value={searchSubTopicQuery}
+                    />
+                  </View>
+                </View>
+                <FlatList
+                  data={filteredSubjectTopics}
+                  renderItem={({item, index}) =>
+                    renderSubjectTopicItem({item, index})
+                  }
+                  keyExtractor={(item, index) => index.toString()}
+                />
+              </View>
+
+              <View style={{marginTop: getHeightWidth(true, 20)}}>
+                <View style={styles.subject_dialog_row}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setIsOpenSubjectTopicDialog(false);
+                      setIsOpenSubjectDialog(true);
+                    }}>
+                    <View
+                      style={[
+                        styles.btn_back,
+                        {marginRight: getHeightWidth(false, 10)},
+                      ]}>
+                      <Text style={styles.btn_text}>
+                        {getStringMessage('lbl_back')}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      setIsOpenSubjectDialog(false);
+                      setIsOpenTopicsDialog(false);
+                      setIsOpenSubjectTopicDialog(false);
+                    }}>
+                    <View
+                      style={[
+                        styles.btn_back,
+                        {
+                          marginLeft: getHeightWidth(false, 10),
+                          backgroundColor: colors.violate_blue,
+                        },
+                      ]}>
+                      <Text
+                        style={[styles.btn_text, {color: colors.color_white}]}>
+                        {getStringMessage('lbl_save')}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
+  return (
+    <View
+      style={[commonStyle.container, {backgroundColor: colors.light_purple}]}>
+      <View style={commonStyle.overlay}>
+        <Loader isVisible={isRefreshing} />
+      </View>
+      <SafeAreaView>
+        <View>
+          <View>
+            <DialogExamTopic
+              isVisible={isOpenTopicsDialog}
+              data={examTopics}
+              onClose={() => setIsOpenTopicsDialog(false)}
+              onPressDialogitem={() => {
+                setIsOpenTopicsDialog(false);
+                setIsOpenSubjectDialog(true);
+              }}
+            />
+<<<<<<< HEAD
+            {/* <DialogSubjects /> */}
+            {dialogSubjects()}
+
+            {/* <DialogSubject
+              isVisible={isOpenSubjectDialog}
+              data={subjects}
+              onPressDialogitem={() => handleSubClick(index)}
+              onPressBack={() => {
+                setIsOpenSubjectDialog(false);
+                setIsOpenTopicsDialog(true);
+              }}
+              onPressNext={() => {
+                setIsOpenTopicsDialog(false);
+                setIsOpenSubjectDialog(true);
+              }}
+            /> */}
+
+           {dialogSubjectTopic()}
+=======
+            {dialogSubjects()}
+
+            {dialogSubjectTopic()}
+>>>>>>> 40c66814488d2fc97c69a8bb71dcdb9ae89f23e6
+          </View>
+          <ImageBackground
+            source={imagePath.img_top_background}
+            style={styles.top_bar_image}>
+            <Text style={styles.top_bar_lable}>
+              {getStringMessage('tab_lable_create_exam')}
+            </Text>
+          </ImageBackground>
+        </View>
+        <View style={styles.card_view}>
+          <View
+            style={[
+              commonStyle.marginHorizontal,
+              {marginVertical: getHeightWidth(true, 30)},
+            ]}>
+            <CustomTextInput
+              label={getStringMessage('lbl_exam_title')}
+              placeHolder={getStringMessage('lbl_enter_exam_title')}
+              value={examTitle}
+              setValue={setExamTitle}
+            />
+            <CustomTextInput
+              label={getStringMessage('lbl_no_of_questions')}
+              placeHolder={getStringMessage('lbl_enter_no_of_ques')}
+              value={noOfQuestion}
+              setValue={setNoOfQuestion}
+              marginTop={getHeightWidth(true, 15)}
+            />
+            <CustomTextInput
+              label={getStringMessage('lbl_durations_in_min')}
+              placeHolder={getStringMessage('lbl_enter_exam_duration')}
+              value={duration}
+              setValue={setDuration}
+              marginTop={getHeightWidth(true, 15)}
+            />
+            <Text style={styles.editTextLable}>
+              {getStringMessage('lbl_topics')}
+            </Text>
+            <TouchableOpacity onPress={() => setIsOpenTopicsDialog(true)}>
+              <View style={styles.editText}>
+                <View style={styles.row}>
+                  <Text
+                    style={{
+                      fontSize: fontSize.px_18,
+                      color: colors.color_gray_placeholder,
+                    }}>
+                    {getStringMessage('lbl_select_exam_topic')}
+                  </Text>
+                  <View style={styles.arrow_image_view}>
+                    <Image
+                      source={imagePath.ic_back_card}
+                      style={styles.image_arrow}
+                    />
+                  </View>
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            <CustomButton
+              text={getStringMessage('tab_lable_create_exam')}
+              marginTop={getHeightWidth(true, 20)}
+              onPress={() => {
+                handleCreateExam({
+                  userId: userInfo.id,
+                  examTitle: examTitle,
+                  noOfQuestion: noOfQuestion,
+                  duration: duration,
+                  topics: 1,
+                });
+              }}
+            />
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+};
+
+export default CreateExamScreen;

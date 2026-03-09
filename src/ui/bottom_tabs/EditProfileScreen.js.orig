@@ -1,0 +1,415 @@
+import {
+  View,
+  Text,
+  ScrollView,
+  SafeAreaView,
+  Image,
+  TextInput,
+  TouchableOpacity,
+  PermissionsAndroid,
+  Platform,
+  KeyboardAvoidingView,
+} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  getHeightWidth,
+  getStringMessage,
+  printLog,
+  showAlert,
+} from '../../utils/utility';
+import CustomButton from '../../components/CustomButton';
+import CustomTextInput from '../../components/CustomTextInput';
+import { commonString } from '../../utils/commonStrings';
+import { colors, fontSize, fonts } from '../../utils/theme';
+import commonStyle from '../../styles/commonStyles';
+import styles from '../../styles/signupStyle';
+import imagePath from '../../utils/imagePath';
+import BottomSheet from '../../components/BottomSheet';
+import ImagePicker from 'react-native-image-crop-picker';
+import { apiPaths } from '../../api/apiPath';
+import authRequestMultipart from '../../api/authRequestMultipart';
+import * as session from '../../utils/session';
+import Loader from '../../components/Loader';
+import { heightPercentageToDP } from '../../utils/ResponsiveScreen';
+
+const EditProfileScreen = ({ navigation }) => {
+  const [bottomSheetVisible, setBottomSheetVisible] = useState(false);
+  const [cameraResponse, setCameraPickerResponse] = useState('');
+  const [galleryImage, setGalleryImage] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [userInfo, setUserInfo] = useState(null);
+
+
+
+  useEffect(() => {
+    setIsRefreshing(true);
+    const unsubscribe = navigation.addListener('focus', () => {
+      session.getPrefData(session.SESSION_NAME.USER_INFO, (resType, response) => {
+        printLog('userInfoo--->', response, true);
+        setUserInfo(response);
+        if (response) {
+          const [firstPart, secondPart] = response?.name.split(' ');
+          setFirstName(firstPart);
+          setLastName(secondPart);
+          setEmail(response?.email);
+          setMobileNumber(response?.phone);
+          setGalleryImage(response?.photo_image_url)
+        }
+        setIsRefreshing(false);
+      });
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
+  const isValidate = async () => {
+    try {
+      if (firstName.trim().length == 0) {
+        showAlert(false, getStringMessage('validation_name'));
+        return false;
+      }
+      if (lastName.trim().length == 0) {
+        showAlert(false, getStringMessage('validation_name'));
+        return false;
+      }
+      if (email.trim().length == 0) {
+        showAlert(false, getStringMessage('validation_email'));
+        return false;
+      }
+      if (!/\S+@\S+\.\S+/.test(email)) {
+        showAlert(false, getStringMessage('validation_valid_email'));
+        return false;
+      }
+
+      if (mobileNumber.trim().length == 0) {
+        showAlert(false, getStringMessage('validation_phone'));
+        return false;
+      }
+      if (mobileNumber.length < 10) {
+        showAlert(false, getStringMessage('validation_valid_phone'));
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.log(e.message);
+      return false;
+    }
+  };
+
+
+
+  const openCamera = async () => {
+    
+    try {
+      const image = await ImagePicker.openCamera({
+        width: 100,
+        height: 100,
+        cropping: false,
+      });
+      console.log('IMAGERESPONSE::::::::::' + JSON.stringify(image));
+      setCameraPickerResponse(image.path);
+      setGalleryImage('');
+      setBottomSheetVisible(false);
+      console.log('IMAGERESPONSE::::::::::' + cameraResponse);
+    } catch (e) {
+      console.log(e.message);
+    }
+  };
+
+  const openGallery = () => {
+   
+    ImagePicker.openPicker({
+      mediaType: 'photo',
+      cropping : true,
+    }).then(image => {
+      console.log('imageResponse---->', JSON.stringify(image));
+      setBottomSheetVisible(false);
+      setGalleryImage(image.path);
+
+      let obj = {
+        path: image.path,
+      };
+      console.log('imageArray---->', imagesArray);
+    });
+  };
+  const requestCameraPermisson = async () => {
+   if(Platform.OS == "android"){
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,
+        {
+          title: 'Medfellow App Notification Permisson',
+          message:
+            'Medfellow App needs access to your camera' +
+            'so you can take awesome pictures',
+          buttonNeutral: 'Ask Me Later',
+          buttonNegative: 'Cancel',
+          buttonPositive: 'Ok',
+        },
+      );
+
+      if (granted == PermissionsAndroid.RESULTS.GRANTED) {
+        setBottomSheetVisible(false);
+        openCamera();
+        console.log('Permission Granted');
+      } else {
+        setBottomSheetVisible(false);
+        console.log('Permission not Granted');
+      }
+    } catch (err) {
+      console.warn(err);
+      setText(err);
+    }
+   }else{
+    openCamera()
+   }
+  };
+
+  const handleProfileEdit = async () => {
+    setIsRefreshing(true);
+    try {
+      let Profile;
+      if (galleryImage) {
+        Profile = {
+          uri: galleryImage,
+            // Platform.OS == 'android' ? galleryImage : 'file://' + galleryImage,
+          type: 'image/jpg',
+          name: Date.now() + 'img.jpg',
+        };
+      } else if (cameraResponse) {
+        Profile = {
+          uri: cameraResponse,
+            // Platform.OS == 'android'
+            //   ? cameraResponse
+            //   : 'file://' + cameraResponse,
+          type: 'image/jpg',
+          name: Date.now() + 'img.jpg',
+        };
+      } else {
+        Profile = null;
+      }
+
+      const isValid = await isValidate();
+
+      if (isValid) {
+        const fullName = `${firstName} ${lastName}`;
+
+        const data = new FormData();
+        data.append('userId', userInfo.id);
+        data.append('fullname', fullName);
+        data.append('mobile_number', mobileNumber);
+        data.append('email_address', email);
+        data.append('profilePic', Profile);
+
+        printLog('editProfileAPIRequest---->', data, true);
+
+        authRequestMultipart(apiPaths.PROFILE_UPDATE, data, true, false)
+          .then(response => {
+            if (response.status === 1) {
+              showAlert(true, response.message);
+
+              session.setPrefData(
+                session.SESSION_NAME.USER_INFO,
+                response.result,
+                (resType, response) => {
+                  console.log(
+                    'responseAfterSuccessEdit--->',
+                    JSON.stringify(response),
+                    setIsRefreshing(false),
+                  );
+                  navigation.goBack();
+                },
+              );
+            } else {
+              showAlert(false, response.message);
+              setIsRefreshing(false);
+            }
+
+            printLog('RegisterApiResponse---->', response, true);
+          })
+          .catch(error => {
+            printLog('RegisterApiError---->', error, true);
+          });
+
+        console.log(isValid);
+      } else {
+        console.log(isValid);
+        setIsRefreshing(false);
+      }
+    } catch (e) {
+      console.log(e.message);
+    }
+  };
+
+  return (
+<<<<<<< HEAD
+    <SafeAreaView style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={{ backgroundColor: colors.dark_blue }} activeOpacity={1}>
+          <Image source={imagePath.ic_back} style={{ height: heightPercentageToDP(2), width: heightPercentageToDP(2), tintColor: 'white', margin: heightPercentageToDP(1) }} resizeMode='contain' />
+        </TouchableOpacity>
+        <View
+          style={[commonStyle.container, { backgroundColor: colors.dark_blue }]}>
+
+          <View style={commonStyle.overlay}>
+            <Loader isVisible={isRefreshing} />
+          </View>
+
+          <ScrollView>
+            <View>
+=======
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{flex: 1}}>
+      <View
+        style={[commonStyle.container, {backgroundColor: colors.dark_blue}]}>
+        <View style={commonStyle.overlay}>
+          <Loader isVisible={isRefreshing} />
+        </View>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <Image source={imagePath.ic_back_arrow_white} style = {styles.image_back}/>
+        </TouchableOpacity>
+        <ScrollView>
+          <View>
+            <SafeAreaView style={commonStyle.container}>
+>>>>>>> 40c66814488d2fc97c69a8bb71dcdb9ae89f23e6
+              <View style={styles.logo_view}>
+                <Image
+                  source={imagePath.img_logo}
+                  resizeMode="contain"
+                  style={styles.logo_style}
+                />
+              </View>
+
+              <View
+                style={[
+                  styles.cardView,
+                  {
+                    marginBottom: getHeightWidth(true, 30),
+                    marginTop: getHeightWidth(true, 40),
+                  },
+                ]}>
+                <View style={styles.profile_img_view}>
+                  <TouchableOpacity onPress={() => setBottomSheetVisible(true)}>
+                    {!galleryImage && !cameraResponse && (
+                      <View style={styles.profile_img}>
+                        <Image
+                          source={imagePath.img_union}
+                          resizeMode="contain"
+                          style={styles.add_img}
+                        />
+                        <Text style={styles.add_photo_txt}>
+                          {commonString.add_photo}
+                        </Text>
+                      </View>
+                    )}
+
+                    {(galleryImage || cameraResponse) && (
+                      <Image
+                        source={{ uri: galleryImage || cameraResponse }}
+                        style={styles.selected_image_view}></Image>
+                    )}
+                  </TouchableOpacity>
+                </View>
+
+                <BottomSheet
+                  isVisible={bottomSheetVisible}
+                  onClose={() => setBottomSheetVisible(false)}
+                  onCamera={requestCameraPermisson}
+                  onGallery={openGallery}></BottomSheet>
+
+                <View style={styles.form_view}>
+                  <CustomTextInput
+                    label={commonString.first_name}
+                    placeHolder={commonString.enter_first_name}
+                    value={firstName}
+                    setValue={setFirstName}
+                    marginTop={getHeightWidth(true, 15)}
+                  />
+
+                  <CustomTextInput
+                    label={commonString.last_name}
+                    placeHolder={commonString.enter_last_name}
+                    value={lastName}
+                    setValue={setLastName}
+                    marginTop={getHeightWidth(true, 15)}
+                  />
+
+                  <Text style={styles.editTextLable}>{commonString.email}</Text>
+
+                  <View style={styles.editText}>
+                    <View style={{ justifyContent: 'center', flex: 1 }}>
+                      <Text
+                        style={{
+                          color: colors.color_black,
+                          fontSize: fontSize.px_18,
+                        }}>
+                        {email}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.editTextLable}>
+                    {commonString.phone_number}
+                  </Text>
+                  <View style={[styles.editText, { justifyContent: 'center' }]}>
+                    <View style={styles.row}>
+                      <TouchableOpacity style={styles.phone_number_inner_view}>
+                        <View style={styles.row}>
+                          <Text style={styles.txtCountryCode}>+91</Text>
+
+                          <View style={styles.phone_number_inner_view}>
+                            <Image
+                              source={imagePath.ic_down_arrow}
+                              style={styles.down_img}
+                            />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                      <View style={[styles.phone_number_inner_view,]}>
+                        <View style={styles.verticalLine} />
+                      </View>
+                      <View style={[styles.phone_number_inner_view,]}>
+                        <TextInput
+                          underlineColorAndroid="transparent"
+                          placeholder={commonString.enter_phone_number}
+                          autoCapitalize="none"
+                          keyboardType="phone-pad"
+                          placeholderTextColor={colors.color_gray_placeholder}
+                          style={{
+                            fontFamily: fonts.Regular,
+                            fontSize: fontSize.px_18,
+                            width: '100%',
+                          }}
+                          onChangeText={setMobileNumber}
+                          value={mobileNumber}
+                        />
+                      </View>
+                    </View>
+                  </View>
+
+                  <View>
+                    <CustomButton
+                      text={getStringMessage('lbl_update')}
+                      onPress={handleProfileEdit}
+                      marginTop={getHeightWidth(true, 20)}
+                    />
+                  </View>
+                </View>
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+};
+
+export default EditProfileScreen;

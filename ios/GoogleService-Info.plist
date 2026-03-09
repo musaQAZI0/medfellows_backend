@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>114971683850-1b8k2ha3v4q8gjklqssn1lmrcp9iql39.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyAtV5oWhegof_C4zyH-dvPP3nXUhCtG8m0</string>
+	<key>BUNDLE_ID</key>
+	<string>com.medfellows.app</string>
+	<key>CLIENT_ID</key>
+	<string>114971683850-53asb7c900da57sqc6p7hqe7u33js0ch.apps.googleusercontent.com</string>
+	<key>GCM_SENDER_ID</key>
+	<string>114971683850</string>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:114971683850:ios:8dd3229777d99db9d003f3</string>
+	<key>IS_ADS_ENABLED</key>
+	<false/>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false/>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true/>
+	<key>IS_GCM_ENABLED</key>
+	<true/>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>PROJECT_ID</key>
+	<string>medfellows</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.114971683850-53asb7c900da57sqc6p7hqe7u33js0ch</string>
+	<key>STORAGE_BUCKET</key>
+	<string>medfellows.appspot.com</string>
+</dict>
+</plist>

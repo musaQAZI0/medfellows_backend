@@ -1,0 +1,112 @@
+import {fontSize} from '../utils/theme';
+import {getHeightWidth} from '../utils/utility';
+import {fonts} from '../utils/theme';
+import {colors} from '../utils/theme';
+import {StyleSheet} from 'react-native';
+
+const styles = StyleSheet.create({
+  dialog_container:{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  welcome_view:{
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+  },
+  text_medfellows:{
+    fontFamily: fonts.Regular,
+    fontSize: fontSize.px_20,
+    color: colors.color_blue_dialog_main_lable,
+    textAlign: 'center'
+  },
+  view_dialog_footer:{
+    justifyContent: 'flex-end',
+    flex: 1,
+    marginBottom: getHeightWidth(true, 10)
+  },
+  text_introduce:{
+    fontFamily: fonts.Regular,
+    fontSize: fontSize.px_16,
+    color: colors.color_blue_dialog_main_lable,
+    textAlign: 'center'
+  },
+  welcome_image:{
+    height: getHeightWidth(true, 340),
+    width: getHeightWidth(false, 340),
+    borderRadius: getHeightWidth(false, 14),
+    borderColor: colors.color_white,
+    borderWidth: 1,
+  
+  },
+  image_close_view:{
+    height: getHeightWidth(true, 30),
+    width: getHeightWidth(false, 30),
+    borderRadius: getHeightWidth(false, 20),
+    zIndex: 1,
+    backgroundColor: colors.color_white,
+    top: getHeightWidth(true, -10),
+    left: getHeightWidth(true, 15),
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  image_close: {
+    height: getHeightWidth(true, 16),
+    width: getHeightWidth(false, 16),
+    resizeMode: 'contain'
+  },
+  card_view: {
+    height: getHeightWidth(true, 160),
+    width: getHeightWidth(false, 110),
+    borderRadius: getHeightWidth(false, 4),
+    backgroundColor: colors.color_white,
+    marginBottom: getHeightWidth(true, 10),
+    marginRight: getHeightWidth(false, 10),
+  },
+  lock_view: {
+    ...StyleSheet.absoluteFillObject,
+    width: getHeightWidth(false, 110),
+    borderRadius: getHeightWidth(false, 4),
+    backgroundColor: colors.light_blue_cover,
+    marginBottom: getHeightWidth(true, 10),
+    marginRight: getHeightWidth(false, 10),
+  },
+  image_lock:{
+    height: getHeightWidth(true, 24),
+    width: getHeightWidth(false, 20),
+
+  },
+  item_view: {
+    marginTop: getHeightWidth(true, 19),
+    marginLeft: getHeightWidth(false, 20),
+    marginRight: getHeightWidth(false, 10),
+  },
+  item_image: {
+    height: getHeightWidth(true, 65),
+    width: getHeightWidth(false, 66),
+    marginTop: getHeightWidth(true, 20),
+  },
+  item_image_view: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  item_text: {
+    fontFamily: fonts.Regular,
+    fontSize: fontSize.px_16,
+    color: colors.dark_blue,
+    marginTop: getHeightWidth(true, 14),
+    marginBottom: getHeightWidth(true, 19),
+    textAlign: 'center',
+    fontWeight: '500'
+  },
+  cat_label: {
+    fontFamily: fonts.Bold,
+    fontSize: fontSize.px_20,
+    color: colors.dark_blue,
+    textAlign: 'center',
+    marginTop: getHeightWidth(true, 53),
+  },
+});
+
+export default styles;

@@ -1,0 +1,106 @@
+{
+  "project_info": {
+    "project_number": "114971683850",
+    "project_id": "medfellows",
+    "storage_bucket": "medfellows.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:114971683850:android:7d972a4d43ae40a3d003f3",
+        "android_client_info": {
+          "package_name": "com.learningapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "114971683850-1b8k2ha3v4q8gjklqssn1lmrcp9iql39.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learningapp",
+            "certificate_hash": "3fdd2ee4c443823639b48552c569c83d2c353c5f"
+          }
+        },
+        {
+          "client_id": "114971683850-c6ustn9bein2t4m9gvpgoqmigpn9c6vb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learningapp",
+            "certificate_hash": "a784c40a15494126ca5bb1e77d71672cf4ff1973"
+          }
+        },
+        {
+          "client_id": "114971683850-p16lb78jeiago8b2g78n6h81ahf79oa1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learningapp",
+            "certificate_hash": "c1a97430722d9037656f53ac567d5a478bab6d38"
+          }
+        },
+        {
+          "client_id": "114971683850-irdmk4a87884lth46clbsnpe3a9tqvq5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLaissMvp3kXO3ummrSMxD4Upgo_PwwyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "114971683850-irdmk4a87884lth46clbsnpe3a9tqvq5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "114971683850-53asb7c900da57sqc6p7hqe7u33js0ch.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.medfellows.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:114971683850:android:61b40d6c6f86927ed003f3",
+        "android_client_info": {
+          "package_name": "com.medfellows"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "114971683850-irdmk4a87884lth46clbsnpe3a9tqvq5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLaissMvp3kXO3ummrSMxD4Upgo_PwwyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "114971683850-irdmk4a87884lth46clbsnpe3a9tqvq5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "114971683850-53asb7c900da57sqc6p7hqe7u33js0ch.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.medfellows.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
